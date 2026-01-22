@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sale-Leaseback vs. Debt | Cost Comparison Calculator</title>
+    <style>
+      :root {
+        --ink: #13211b;
+        --muted: #5a6a63;
+        --paper: #f7f2e9;
+        --accent: #1f6f5c;
+        --accent-2: #bf8c4a;
+        --accent-3: #0f3b2f;
+        --danger: #b73f3f;
+        --card: #ffffff;
+        --shadow: 0 22px 60px rgba(9, 30, 20, 0.18);
+        --radius: 18px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Palatino Linotype", "Book Antiqua", Palatino, serif;
+        color: var(--ink);
+        background:
+          radial-gradient(1000px 700px at 10% 10%, rgba(191, 140, 74, 0.18), transparent 60%),
+          radial-gradient(900px 600px at 90% 0%, rgba(31, 111, 92, 0.2), transparent 55%),
+          linear-gradient(160deg, #fefaf3, #f1efe6 55%, #e9efe9);
+        min-height: 100vh;
+      }
+
+      main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 48px 24px 80px;
+      }
+
+      header {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 28px;
+        align-items: center;
+        margin-bottom: 40px;
+      }
+
+      h1 {
+        font-size: clamp(2.2rem, 3vw, 3.2rem);
+        letter-spacing: 0.02em;
+        margin: 0 0 12px;
+        font-family: "Baskerville", "Garamond", "Times New Roman", serif;
+      }
+
+      .lead {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      .hero-card {
+        background: var(--card);
+        border-radius: var(--radius);
+        padding: 22px 26px;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-card::after {
+        content: "";
+        position: absolute;
+        inset: -60px -80px auto auto;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(circle, rgba(31, 111, 92, 0.25), transparent 70%);
+        transform: rotate(-15deg);
+      }
+
+      .grid {
+        display: grid;
+        gap: 26px;
+      }
+
+      .grid-2 {
+        grid-template-columns: 1.2fr 1fr;
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: var(--radius);
+        padding: 24px;
+        box-shadow: var(--shadow);
+      }
+
+      .card h2 {
+        margin: 0 0 14px;
+        font-size: 1.35rem;
+        letter-spacing: 0.01em;
+      }
+
+      .section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+
+      .note {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .inputs {
+        display: grid;
+        gap: 16px;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+      }
+
+      .field label {
+        font-weight: 600;
+        font-size: 0.95rem;
+        display: flex;
+        justify-content: space-between;
+        color: var(--ink);
+      }
+
+      .field input[type="number"],
+      .field input[type="text"] {
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid #d7ddd7;
+        font-size: 1rem;
+        font-family: "Trebuchet MS", "Lucida Sans Unicode", sans-serif;
+        color: var(--ink);
+      }
+
+      .field input[type="range"] {
+        width: 100%;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #f0eee2;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .toggle {
+        display: inline-flex;
+        border-radius: 999px;
+        border: 1px solid #d4d9d5;
+        overflow: hidden;
+      }
+
+      .toggle button {
+        border: none;
+        padding: 8px 14px;
+        background: transparent;
+        cursor: pointer;
+        font-weight: 600;
+        font-family: "Trebuchet MS", "Lucida Sans Unicode", sans-serif;
+        color: var(--muted);
+      }
+
+      .toggle button.active {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .summary {
+        display: grid;
+        gap: 18px;
+      }
+
+      .stat {
+        display: grid;
+        gap: 6px;
+      }
+
+      .stat span {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      .stat strong {
+        font-size: 1.4rem;
+      }
+
+      .comparison {
+        display: grid;
+        gap: 18px;
+      }
+
+      .bars {
+        display: grid;
+        gap: 12px;
+      }
+
+      .bar {
+        display: grid;
+        gap: 6px;
+      }
+
+      .bar label {
+        font-size: 0.9rem;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .bar-track {
+        height: 16px;
+        background: #e4e6df;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--accent), #3aa188);
+        width: 0%;
+        transition: width 0.5s ease;
+      }
+
+      .bar-fill.debt {
+        background: linear-gradient(90deg, var(--accent-2), #d9a96a);
+      }
+
+      .bar-fill.upfront {
+        background: linear-gradient(90deg, var(--accent-3), #2f6f5a);
+      }
+
+      .callout {
+        background: #f4efe6;
+        border-radius: 14px;
+        padding: 12px 16px;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      .accent {
+        color: var(--accent-3);
+        font-weight: 700;
+      }
+
+      .footnote {
+        margin-top: 28px;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      @keyframes riseIn {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .reveal {
+        animation: riseIn 0.7s ease forwards;
+        opacity: 0;
+      }
+
+      .reveal.delay-1 {
+        animation-delay: 0.1s;
+      }
+
+      .reveal.delay-2 {
+        animation-delay: 0.2s;
+      }
+
+      .reveal.delay-3 {
+        animation-delay: 0.3s;
+      }
+
+      @media (max-width: 980px) {
+        header {
+          grid-template-columns: 1fr;
+        }
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="reveal delay-1">
+          <h1>Compare Sale-Leaseback Capital vs. Traditional Debt</h1>
+          <p class="lead">
+            This calculator follows the article's guidance: benchmark sale-leaseback economics to WACC, not just
+            marginal debt. Adjust property, rent, and capital stack inputs to see cost, tax impact, and value
+            arbitrage side by side.
+          </p>
+        </div>
+        <div class="hero-card reveal delay-2">
+          <div class="section-title">
+            <h2>Quick Snapshot</h2>
+            <span class="pill">Interactive calculator</span>
+          </div>
+          <div class="summary">
+            <div class="stat">
+              <span>Net cash upfront (sale-leaseback)</span>
+              <strong id="slb-upfront">$0</strong>
+            </div>
+            <div class="stat">
+              <span>Net cash upfront (debt)</span>
+              <strong id="debt-upfront">$0</strong>
+            </div>
+            <div class="stat">
+              <span>Winner by PV cost (WACC)</span>
+              <strong id="pv-winner">-</strong>
+            </div>
+            <div class="stat">
+              <span>Implied SLB cost vs WACC</span>
+              <strong id="wacc-check">-</strong>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="grid grid-2">
+        <div class="card reveal delay-2">
+          <div class="section-title">
+            <h2>Inputs</h2>
+            <span class="note">All rates are annual</span>
+          </div>
+          <div class="inputs">
+            <div class="field">
+              <label for="assetValue">Property value <span id="assetValueLabel">$50,000,000</span></label>
+              <input type="text" id="assetValue" value="50000000" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="capRate">Lease cap rate <span id="capRateLabel">7.2%</span></label>
+              <input type="range" id="capRate" min="4" max="10" step="0.1" value="7.2" />
+            </div>
+            <div class="field">
+              <label for="escalator">Annual rent escalator <span id="escalatorLabel">2.0%</span></label>
+              <input type="range" id="escalator" min="0" max="4" step="0.1" value="2.0" />
+            </div>
+            <div class="field">
+              <label for="termYears">Term length (years) <span id="termYearsLabel">15</span></label>
+              <input type="range" id="termYears" min="5" max="25" step="1" value="15" />
+            </div>
+            <div class="field">
+              <label for="wacc">Company WACC (benchmark) <span id="waccLabel">9.0%</span></label>
+              <input type="range" id="wacc" min="4" max="15" step="0.1" value="9.0" />
+            </div>
+            <div class="field">
+              <label for="transactionCosts">Sale transaction costs <span id="transactionCostsLabel">2.5%</span></label>
+              <input type="range" id="transactionCosts" min="0" max="6" step="0.1" value="2.5" />
+            </div>
+            <div class="field">
+              <label for="ltv">Debt LTV <span id="ltvLabel">70%</span></label>
+              <input type="range" id="ltv" min="40" max="90" step="1" value="70" />
+            </div>
+            <div class="field">
+              <label for="interestRate">Debt interest rate <span id="interestRateLabel">8.5%</span></label>
+              <input type="range" id="interestRate" min="3" max="12" step="0.1" value="8.5" />
+            </div>
+            <div class="field">
+              <label for="taxRate">Corporate tax rate <span id="taxRateLabel">25%</span></label>
+              <input type="range" id="taxRate" min="0" max="40" step="0.5" value="25" />
+            </div>
+            <div class="field">
+              <label for="ati">Adjusted taxable income (ATI) <span id="atiLabel">$50,000,000</span></label>
+              <input type="range" id="ati" min="5000000" max="150000000" step="1000000" value="50000000" />
+            </div>
+            <div class="field">
+              <label for="interestLimit">Interest deduction limit <span id="interestLimitLabel">30%</span></label>
+              <input type="range" id="interestLimit" min="0" max="60" step="1" value="30" />
+            </div>
+            <div class="field">
+              <label for="operatingMultiple">Operating EBITDA multiple <span id="operatingMultipleLabel">9.0x</span></label>
+              <input type="range" id="operatingMultiple" min="6" max="14" step="0.1" value="9.0" />
+            </div>
+            <div class="field">
+              <label for="debtFees">Debt origination fees <span id="debtFeesLabel">1.5%</span></label>
+              <input type="range" id="debtFees" min="0" max="4" step="0.1" value="1.5" />
+            </div>
+            <div class="field">
+              <label>Debt structure</label>
+              <div class="toggle" role="group">
+                <button type="button" id="debtAmortized" class="active">Amortizing</button>
+                <button type="button" id="debtInterestOnly">Interest-only</button>
+              </div>
+            </div>
+            <div class="field" id="amortYearsField">
+              <label for="amortYears">Amortization period (years) <span id="amortYearsLabel">20</span></label>
+              <input type="range" id="amortYears" min="5" max="30" step="1" value="20" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card reveal delay-2">
+            <div class="section-title">
+              <h2>Cost Comparison</h2>
+              <span class="note">Present value based on WACC</span>
+            </div>
+            <div class="comparison">
+              <div class="bars">
+                <div class="bar">
+                  <label>PV of payments <span id="pvSummary">$0 vs $0</span></label>
+                  <div class="bar-track">
+                    <div class="bar-fill" id="pvSlbBar"></div>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill debt" id="pvDebtBar"></div>
+                  </div>
+                </div>
+                <div class="bar">
+                  <label>Total cash payments <span id="totalSummary">$0 vs $0</span></label>
+                  <div class="bar-track">
+                    <div class="bar-fill" id="totalSlbBar"></div>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill debt" id="totalDebtBar"></div>
+                  </div>
+                </div>
+                <div class="bar">
+                  <label>Upfront liquidity <span id="upfrontSummary">$0 vs $0</span></label>
+                  <div class="bar-track">
+                    <div class="bar-fill upfront" id="upfrontSlbBar"></div>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill debt" id="upfrontDebtBar"></div>
+                  </div>
+                </div>
+                <div class="bar">
+                  <label>After-tax PV cost <span id="afterTaxSummary">$0 vs $0</span></label>
+                  <div class="bar-track">
+                    <div class="bar-fill" id="afterTaxSlbBar"></div>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill debt" id="afterTaxDebtBar"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="callout">
+                <span class="accent">Interpretation:</span>
+                Use WACC to evaluate the full capital stack. If the implied sale-leaseback cost is inside WACC,
+                the transaction can create value even if its rent yield exceeds the debt rate.
+              </div>
+            </div>
+          </div>
+
+          <div class="card reveal delay-3">
+            <h2>Details</h2>
+            <div class="summary">
+              <div class="stat">
+                <span>Sale-leaseback annual rent (year 1)</span>
+                <strong id="slbRent">$0</strong>
+              </div>
+              <div class="stat">
+                <span>Debt annual payment (year 1)</span>
+                <strong id="debtPayment">$0</strong>
+              </div>
+              <div class="stat">
+                <span>PV cost difference (debt minus SLB)</span>
+                <strong id="pvDelta">$0</strong>
+              </div>
+              <div class="stat">
+                <span>After-tax PV difference (debt minus SLB)</span>
+                <strong id="pvAfterTaxDelta">$0</strong>
+              </div>
+              <div class="stat">
+                <span>Implied real estate multiple</span>
+                <strong id="realEstateMultiple">-</strong>
+              </div>
+              <div class="stat">
+                <span>Multiple arbitrage vs operating business</span>
+                <strong id="multipleArbitrage">-</strong>
+              </div>
+            </div>
+            <p class="footnote">
+              This calculator uses simplified cash flow assumptions (annual timing, fixed rates).
+              Interest deductibility is capped by the ATI limit input, while rent is treated as fully deductible.
+              Adjust the inputs to reflect actual underwriting terms and consult your advisors.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const fmtCurrency = (value) =>
+        new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+          maximumFractionDigits: 0,
+        }).format(value);
+
+      const fmtPercent = (value) => `${value.toFixed(1)}%`;
+      const fmtRate = (value) => `${(value * 100).toFixed(1)}%`;
+      const fmtNumber = (value) => new Intl.NumberFormat("en-US").format(value);
+      const parseCurrency = (value) => {
+        const sanitized = value.toString().replace(/[^0-9.]/g, "");
+        const parsed = Number(sanitized);
+        return Number.isFinite(parsed) ? parsed : 0;
+      };
+
+      const els = {
+        assetValue: document.getElementById("assetValue"),
+        capRate: document.getElementById("capRate"),
+        escalator: document.getElementById("escalator"),
+        termYears: document.getElementById("termYears"),
+        wacc: document.getElementById("wacc"),
+        transactionCosts: document.getElementById("transactionCosts"),
+        ltv: document.getElementById("ltv"),
+        interestRate: document.getElementById("interestRate"),
+        taxRate: document.getElementById("taxRate"),
+        ati: document.getElementById("ati"),
+        interestLimit: document.getElementById("interestLimit"),
+        operatingMultiple: document.getElementById("operatingMultiple"),
+        debtFees: document.getElementById("debtFees"),
+        amortYears: document.getElementById("amortYears"),
+      };
+
+      const toggleButtons = {
+        amortized: document.getElementById("debtAmortized"),
+        interestOnly: document.getElementById("debtInterestOnly"),
+      };
+
+      let debtMode = "amortized";
+
+      const setToggle = (mode) => {
+        debtMode = mode;
+        toggleButtons.amortized.classList.toggle("active", mode === "amortized");
+        toggleButtons.interestOnly.classList.toggle("active", mode === "interestOnly");
+        document.getElementById("amortYearsField").style.display =
+          mode === "amortized" ? "grid" : "none";
+        update();
+      };
+
+      toggleButtons.amortized.addEventListener("click", () => setToggle("amortized"));
+      toggleButtons.interestOnly.addEventListener("click", () => setToggle("interestOnly"));
+
+      const updateLabels = (values) => {
+        document.getElementById("assetValueLabel").textContent = fmtCurrency(values.assetValue);
+        document.getElementById("capRateLabel").textContent = fmtPercent(values.capRatePct);
+        document.getElementById("escalatorLabel").textContent = fmtPercent(values.escalatorPct);
+        document.getElementById("termYearsLabel").textContent = fmtNumber(values.termYears);
+        document.getElementById("waccLabel").textContent = fmtPercent(values.waccPct);
+        document.getElementById("transactionCostsLabel").textContent = fmtPercent(values.transactionCostsPct);
+        document.getElementById("ltvLabel").textContent = `${values.ltvPct.toFixed(0)}%`;
+        document.getElementById("interestRateLabel").textContent = fmtPercent(values.interestRatePct);
+        document.getElementById("taxRateLabel").textContent = `${values.taxRatePct.toFixed(1)}%`;
+        document.getElementById("atiLabel").textContent = fmtCurrency(values.ati);
+        document.getElementById("interestLimitLabel").textContent = `${values.interestLimitPct.toFixed(0)}%`;
+        document.getElementById("operatingMultipleLabel").textContent = `${values.operatingMultiple.toFixed(1)}x`;
+        document.getElementById("debtFeesLabel").textContent = fmtPercent(values.debtFeesPct);
+        document.getElementById("amortYearsLabel").textContent = fmtNumber(values.amortYears);
+      };
+
+      const pvOfSeries = (payments, discountRate) => {
+        const r = discountRate;
+        return payments.reduce((sum, payment, idx) => sum + payment / Math.pow(1 + r, idx + 1), 0);
+      };
+
+      const computeLeaseIrr = (upfront, payments) => {
+        if (upfront <= 0) {
+          return 0;
+        }
+        let low = 0;
+        let high = 0.3;
+        for (let i = 0; i < 40; i += 1) {
+          const mid = (low + high) / 2;
+          const pv = payments.reduce(
+            (sum, payment, idx) => sum + payment / Math.pow(1 + mid, idx + 1),
+            0
+          );
+          if (pv > upfront) {
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+        return (low + high) / 2;
+      };
+
+      const compute = () => {
+        const assetValue = parseCurrency(els.assetValue.value);
+        const capRatePct = Number(els.capRate.value);
+        const escalatorPct = Number(els.escalator.value);
+        const waccPct = Number(els.wacc.value);
+        const transactionCostsPct = Number(els.transactionCosts.value);
+        const ltvPct = Number(els.ltv.value);
+        const interestRatePct = Number(els.interestRate.value);
+        const taxRatePct = Number(els.taxRate.value);
+        const interestLimitPct = Number(els.interestLimit.value);
+        const debtFeesPct = Number(els.debtFees.value);
+
+        const values = {
+          assetValue,
+          capRatePct,
+          capRate: capRatePct / 100,
+          escalatorPct,
+          escalator: escalatorPct / 100,
+          termYears: Number(els.termYears.value),
+          waccPct,
+          wacc: waccPct / 100,
+          transactionCostsPct,
+          transactionCosts: transactionCostsPct / 100,
+          ltvPct,
+          ltv: ltvPct / 100,
+          interestRatePct,
+          interestRate: interestRatePct / 100,
+          taxRatePct,
+          taxRate: taxRatePct / 100,
+          ati: Number(els.ati.value),
+          interestLimitPct,
+          interestLimit: interestLimitPct / 100,
+          operatingMultiple: Number(els.operatingMultiple.value),
+          debtFeesPct,
+          debtFees: debtFeesPct / 100,
+          amortYears: Number(els.amortYears.value),
+        };
+
+        updateLabels(values);
+
+        const salePrice = values.assetValue;
+        const slbUpfront = salePrice * (1 - values.transactionCosts);
+        const rentYear1 = salePrice * values.capRate;
+
+        const slbPayments = Array.from({ length: values.termYears }, (_, idx) =>
+          rentYear1 * Math.pow(1 + values.escalator, idx)
+        );
+        const slbTotal = slbPayments.reduce((sum, payment) => sum + payment, 0);
+        const slbPV = pvOfSeries(slbPayments, values.wacc);
+        const slbAfterTaxPayments = slbPayments.map((payment) => payment * (1 - values.taxRate));
+        const slbAfterTaxPV = pvOfSeries(slbAfterTaxPayments, values.wacc);
+        const slbLeaseIrr = computeLeaseIrr(slbUpfront, slbPayments);
+
+        const debtAmount = values.assetValue * values.ltv;
+        const debtUpfront = debtAmount * (1 - values.debtFees);
+        let debtPayments = [];
+        let debtInterestByYear = [];
+        let debtTotal = 0;
+        let debtPV = 0;
+        let debtPaymentYear1 = 0;
+
+        if (debtMode === "interestOnly") {
+          const annualInterest = debtAmount * values.interestRate;
+          debtPayments = Array.from({ length: values.termYears }, () => annualInterest);
+          debtInterestByYear = Array.from({ length: values.termYears }, () => annualInterest);
+          debtPaymentYear1 = annualInterest;
+          debtPayments[values.termYears - 1] += debtAmount;
+          debtTotal = debtPayments.reduce((sum, payment) => sum + payment, 0);
+          debtPV = pvOfSeries(debtPayments, values.wacc);
+        } else {
+          const months = values.termYears * 12;
+          const monthlyRate = values.interestRate / 12;
+          const amortMonths = values.amortYears * 12;
+          const paymentMonths = Math.min(months, amortMonths);
+          const monthlyPayment =
+            monthlyRate === 0
+              ? debtAmount / amortMonths
+              : debtAmount * (monthlyRate * Math.pow(1 + monthlyRate, amortMonths)) /
+                (Math.pow(1 + monthlyRate, amortMonths) - 1);
+
+          let balance = debtAmount;
+          debtPayments = Array.from({ length: values.termYears }, () => 0);
+          debtInterestByYear = Array.from({ length: values.termYears }, () => 0);
+          for (let i = 0; i < months; i += 1) {
+            const interest = balance * monthlyRate;
+            const principal = monthlyPayment - interest;
+            if (i < paymentMonths) {
+              balance = Math.max(0, balance - principal);
+              const yearIndex = Math.floor(i / 12);
+              debtPayments[yearIndex] += monthlyPayment;
+              debtInterestByYear[yearIndex] += interest;
+            } else {
+              const yearIndex = Math.floor(i / 12);
+              debtPayments[yearIndex] += 0;
+            }
+          }
+          const balloon = balance;
+          debtPayments[values.termYears - 1] += balloon;
+          debtTotal = debtPayments.reduce((sum, payment) => sum + payment, 0);
+          debtPV = pvOfSeries(debtPayments, values.wacc);
+          debtPaymentYear1 = debtPayments[0];
+        }
+
+        const maxDeductibleInterest = values.ati * values.interestLimit;
+        const debtAfterTaxPayments = debtPayments.map((payment, idx) => {
+          const interest = debtInterestByYear[idx] || 0;
+          const deductible = Math.min(interest, maxDeductibleInterest);
+          return payment - deductible * values.taxRate;
+        });
+        const debtAfterTaxPV = pvOfSeries(debtAfterTaxPayments, values.wacc);
+
+        const realEstateMultiple = values.capRate > 0 ? 1 / values.capRate : 0;
+        const multipleArbitrage = realEstateMultiple - values.operatingMultiple;
+
+        return {
+          values,
+          slbUpfront,
+          slbTotal,
+          slbPV,
+          slbAfterTaxPV,
+          slbLeaseIrr,
+          rentYear1,
+          debtUpfront,
+          debtTotal,
+          debtPV,
+          debtAfterTaxPV,
+          debtPaymentYear1,
+          realEstateMultiple,
+          multipleArbitrage,
+        };
+      };
+
+      const updateBars = (id, ratio) => {
+        const bar = document.getElementById(id);
+        bar.style.width = `${Math.max(6, Math.min(100, ratio * 100))}%`;
+      };
+
+      const update = () => {
+        const result = compute();
+        document.getElementById("slb-upfront").textContent = fmtCurrency(result.slbUpfront);
+        document.getElementById("debt-upfront").textContent = fmtCurrency(result.debtUpfront);
+        document.getElementById("slbRent").textContent = fmtCurrency(result.rentYear1);
+        document.getElementById("debtPayment").textContent = fmtCurrency(result.debtPaymentYear1);
+
+        const pvWinner = result.slbPV < result.debtPV ? "Sale-leaseback" : "Traditional debt";
+        document.getElementById("pv-winner").textContent = pvWinner;
+
+        const pvDelta = result.debtPV - result.slbPV;
+        const deltaLabel = pvDelta >= 0 ? "Debt costs more" : "Debt costs less";
+        document.getElementById("pvDelta").textContent = `${fmtCurrency(Math.abs(pvDelta))} (${deltaLabel})`;
+
+        const afterTaxDelta = result.debtAfterTaxPV - result.slbAfterTaxPV;
+        const afterTaxLabel = afterTaxDelta >= 0 ? "Debt costs more" : "Debt costs less";
+        document.getElementById("pvAfterTaxDelta").textContent =
+          `${fmtCurrency(Math.abs(afterTaxDelta))} (${afterTaxLabel})`;
+
+        document.getElementById("pvSummary").textContent = `${fmtCurrency(result.slbPV)} vs ${fmtCurrency(result.debtPV)}`;
+        document.getElementById("totalSummary").textContent = `${fmtCurrency(result.slbTotal)} vs ${fmtCurrency(result.debtTotal)}`;
+        document.getElementById("upfrontSummary").textContent = `${fmtCurrency(result.slbUpfront)} vs ${fmtCurrency(result.debtUpfront)}`;
+        document.getElementById("afterTaxSummary").textContent =
+          `${fmtCurrency(result.slbAfterTaxPV)} vs ${fmtCurrency(result.debtAfterTaxPV)}`;
+
+        const waccCheck = result.slbLeaseIrr <= result.values.wacc ? "Inside WACC" : "Above WACC";
+        document.getElementById("wacc-check").textContent =
+          `${fmtRate(result.slbLeaseIrr)} (${waccCheck})`;
+
+        document.getElementById("realEstateMultiple").textContent =
+          `${result.realEstateMultiple.toFixed(1)}x`;
+        const arbLabel = result.multipleArbitrage >= 0 ? "premium" : "discount";
+        document.getElementById("multipleArbitrage").textContent =
+          `${Math.abs(result.multipleArbitrage).toFixed(1)}x ${arbLabel}`;
+
+        const maxPv = Math.max(result.slbPV, result.debtPV) || 1;
+        const maxTotal = Math.max(result.slbTotal, result.debtTotal) || 1;
+        const maxUpfront = Math.max(result.slbUpfront, result.debtUpfront) || 1;
+        const maxAfterTax = Math.max(result.slbAfterTaxPV, result.debtAfterTaxPV) || 1;
+
+        updateBars("pvSlbBar", result.slbPV / maxPv);
+        updateBars("pvDebtBar", result.debtPV / maxPv);
+        updateBars("totalSlbBar", result.slbTotal / maxTotal);
+        updateBars("totalDebtBar", result.debtTotal / maxTotal);
+        updateBars("upfrontSlbBar", result.slbUpfront / maxUpfront);
+        updateBars("upfrontDebtBar", result.debtUpfront / maxUpfront);
+        updateBars("afterTaxSlbBar", result.slbAfterTaxPV / maxAfterTax);
+        updateBars("afterTaxDebtBar", result.debtAfterTaxPV / maxAfterTax);
+      };
+
+      Object.values(els).forEach((el) => el.addEventListener("input", update));
+      update();
+    </script>
+  </body>
+</html>
